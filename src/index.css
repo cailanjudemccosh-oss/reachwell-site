@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* ============================================================
+   ReachWell — design tokens
+   warm near-black · cream · one electric lime (the square dot)
+   ============================================================ */
+@theme {
+  --color-ink: #0c0c0a;
+  --color-ink-2: #131311;
+  --color-ink-3: #1b1b18;
+  --color-bone: #f2efe6;
+  --color-bone-2: #c9c6bc;
+  --color-mute: #86837a;
+  --color-volt: #c4f03e;
+  --color-volt-2: #a7d91f;
+
+  --font-display: "Archivo Expanded", "Archivo", "Inter", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto; /* Lenis owns scrolling */
+    color-scheme: dark;
+  }
+  a,
+  button {
+    touch-action: manipulation;
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    font-feature-settings: "cv11", "ss01";
+    margin: 0;
+  }
+  ::selection {
+    background: var(--color-volt);
+    color: var(--color-ink);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+    text-wrap: balance;
+    margin: 0;
+  }
+  p { margin: 0; }
+  /* hide native cursor once the custom square cursor is live (fine pointers only) */
+  @media (pointer: fine) {
+    body.cursor-live,
+    body.cursor-live * {
+      cursor: none;
+    }
+  }
+  /* focus ring — accessible, brand-tinted */
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-volt);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+}
+
+@layer utilities {
+  /* outlined "ghost" display type used for kinetic layers */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.4px var(--color-bone);
+  }
+  .text-outline-volt {
+    color: transparent;
+    -webkit-text-stroke: 1.4px var(--color-volt);
+  }
+
+  /* faint vertical column rules — the "systems" grid */
+  .rule-grid {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-bone) 6%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: calc(100% / 6) 100%;
+  }
+
+  /* infinite marquee */
+  .marquee-track {
+    animation: marquee var(--marquee-duration, 34s) linear infinite;
+    will-change: transform;
+  }
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  /* subtle film grain — kills the flat "AI gradient" feel */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* custom scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-3);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-volt-2);
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
